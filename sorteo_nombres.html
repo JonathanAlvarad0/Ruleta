@@ -1,0 +1,1335 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050d2b">
+  <title>ACAVEN DE R.L. · Sorteo por Nombres</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    window.tailwind = window.tailwind || {};
+    window.tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            acavenNavy: "#050d2b",
+            acavenDeep: "#091449",
+            acavenBlue: "#147cff",
+            acavenCyan: "#3be0ff",
+            acavenGold: "#ffd24c",
+            acavenGoldLight: "#fff3b0",
+            acavenCrimson: "#d91e36"
+          },
+          keyframes: {
+            glowTension: {
+              "0%, 72%": { opacity: "0.38", transform: "scale(1)" },
+              "82%": { opacity: "0.75", transform: "scale(1.1)" },
+              "90%": { opacity: "0.48", transform: "scale(1.03)" },
+              "100%": { opacity: "0.68", transform: "scale(1.06)" }
+            },
+            logoPulse: {
+              "0%, 100%": {
+                transform: "scale(1)",
+                filter: "drop-shadow(0 0 22px rgba(59,224,255,0.65)) drop-shadow(0 10px 26px rgba(255,210,76,0.42))"
+              },
+              "50%": {
+                transform: "scale(1.04)",
+                filter: "drop-shadow(0 0 34px rgba(255,210,76,0.8)) drop-shadow(0 12px 32px rgba(59,224,255,0.85))"
+              }
+            },
+            fall: {
+              to: {
+                transform: "translate3d(var(--x), 110vh, 0) rotate(900deg)"
+              }
+            }
+          },
+          animation: {
+            glowTension: "glowTension 10s ease-in-out both",
+            logoPulse: "logoPulse 3.2s ease-in-out infinite",
+            fall: "fall linear forwards"
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    /* Estilos específicos del sorteo por nombres integrados sobre el diseño base del proyecto */
+    .wheel-slot-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      background: rgba(5, 16, 56, 0.78);
+      border: 1px solid rgba(255, 243, 176, 0.72);
+      color: #fff3b0;
+      font-weight: 900;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .draw-panel {
+      box-shadow:
+        0 0 30px rgba(20, 124, 255, 0.25),
+        0 18px 42px rgba(0, 0, 0, 0.65),
+        inset 0 0 24px rgba(59, 224, 255, 0.08);
+    }
+
+    .draw-input {
+      background: rgba(5, 17, 48, 0.92);
+      border: 1px solid rgba(92, 182, 255, 0.38);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 700;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .draw-input:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(255, 210, 76, 0.22);
+    }
+
+    .names-textarea {
+      min-height: 150px;
+      resize: vertical;
+      line-height: 1.5;
+      font-weight: 600;
+    }
+
+    .drawn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(20, 124, 255, 0.28), rgba(9, 20, 73, 0.92));
+      border: 1px solid rgba(255, 210, 76, 0.65);
+      box-shadow: 0 0 14px rgba(255, 210, 76, 0.22);
+      font-weight: 900;
+      color: #fff3b0;
+      line-height: 1.1;
+    }
+
+    .drawn-pill-latest {
+      background: linear-gradient(135deg, #fff3b0, #ffd24c 55%, #d88b12);
+      border-color: #ffffff;
+      color: #050d2b;
+      box-shadow: 0 0 20px rgba(255, 210, 76, 0.75);
+      transform: scale(1.04);
+    }
+
+    .drawn-pill small {
+      font-size: 10px;
+      opacity: 0.85;
+      font-weight: 800;
+    }
+
+    .participant-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid rgba(92, 182, 255, 0.35);
+      background: rgba(5, 17, 48, 0.78);
+      color: #e0f2fe;
+    }
+
+    .participant-chip-eliminated {
+      border-color: rgba(248, 113, 113, 0.45);
+      background: rgba(69, 10, 10, 0.55);
+      color: #fca5a5;
+      text-decoration: line-through;
+      opacity: 0.78;
+    }
+
+    .winner-name-showcase {
+      background: radial-gradient(circle at center, rgba(255, 210, 76, 0.24) 0%, rgba(5, 16, 56, 0.85) 72%);
+      border: 2px solid rgba(255, 210, 76, 0.72);
+      box-shadow:
+        0 0 32px rgba(255, 210, 76, 0.35),
+        inset 0 0 20px rgba(59, 224, 255, 0.18);
+    }
+
+    .winner-name-value {
+      background: linear-gradient(
+        180deg,
+        #ffffff 0%,
+        #fff6bd 28%,
+        #ffd24c 62%,
+        #e08e10 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      word-break: break-word;
+      filter:
+        drop-shadow(0 4px 0 #5b3404)
+        drop-shadow(0 0 24px rgba(255, 210, 76, 0.6));
+    }
+
+    @media (max-width: 700px) {
+      .wheel-slot-track {
+        gap: 3px;
+        max-width: calc(100% - 18vw);
+      }
+    }
+
+    @media (max-width: 420px) {
+      .wheel-slot-track {
+        gap: 2px;
+        max-width: calc(100% - 20vw);
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen overflow-x-hidden text-slate-50 antialiased selection:bg-acavenGold selection:text-acavenNavy">
+  <!-- Decoración navideña de fondo: auroras, marca de agua, nieve cayendo y guirnalda -->
+  <div class="aurora aurora-one" aria-hidden="true"></div>
+  <div class="aurora aurora-two" aria-hidden="true"></div>
+  <div class="aurora aurora-three" aria-hidden="true"></div>
+  <img id="brand-watermark" class="brand-watermark" src="img/logo.png" alt="" aria-hidden="true">
+  <div class="snow-layer snow-back" aria-hidden="true"></div>
+  <div class="snow-layer snow-front" aria-hidden="true"></div>
+  <div class="holiday-garland" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span>
+  </div>
+
+  <!-- VISTA PÚBLICA DEL SORTEO POR NOMBRES -->
+  <main id="public-view" class="app-shell relative z-10 mx-auto flex min-h-screen max-w-6xl flex-col items-center px-4 pt-6 pb-6 sm:px-6 sm:pt-8">
+    <header class="hero-header relative w-full text-center">
+      <div class="season-chip inline-flex items-center justify-center gap-3 rounded-full border border-acavenGold/55 bg-acavenDeep/80 px-5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.22em] text-acavenGoldLight shadow-[0_0_24px_rgba(255,210,76,0.25),inset_0_0_16px_rgba(59,224,255,0.14)] backdrop-blur-md">
+        <span class="chip-star text-base text-acavenGold">✦</span>
+        <span id="draw-eyebrow"></span>
+        <span class="chip-star text-base text-acavenGold">✦</span>
+      </div>
+
+      <!-- Logo protagonista grande con halo comercial festivo -->
+      <div class="logo-spotlight relative mx-auto mt-2 mb-1 flex items-center justify-center">
+        <img
+          id="brand-logo"
+          class="brand-logo animate-logoPulse relative z-10 block object-contain"
+          src="img/logo.png"
+          alt="Logo ACAVEN DE R.L."
+        >
+      </div>
+
+      <h1
+        id="draw-title"
+        class="tv-title mx-auto max-w-4xl font-black uppercase leading-[0.95] tracking-[0.03em] text-[clamp(2.25rem,5.8vw,4.35rem)]"
+      ></h1>
+
+      <p
+        id="draw-subtitle"
+        class="mx-auto mt-3 max-w-2xl text-sm font-semibold tracking-[0.07em] text-sky-100 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] sm:text-lg"
+      ></p>
+    </header>
+
+    <!-- CONFIGURACIÓN DE PARTICIPANTES Y TOP DEL SORTEO -->
+    <section
+      class="draw-panel mt-5 w-full max-w-4xl rounded-2xl border border-acavenGold/45 bg-acavenDeep/85 p-4 backdrop-blur-md sm:p-5"
+      aria-label="Configuración de participantes y top del sorteo"
+    >
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start">
+        <div class="lg:col-span-8">
+          <div class="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+            <label for="names-list-input" class="block text-[11px] font-extrabold uppercase tracking-[0.14em] text-acavenCyan">
+              Listado de participantes (uno por línea o separados por coma/punto y coma)
+            </label>
+            <span id="parsed-names-counter" class="text-[11px] font-bold text-acavenGoldLight">
+              0 nombres detectados
+            </span>
+          </div>
+          <textarea
+            id="names-list-input"
+            class="draw-input names-textarea w-full text-sm"
+            placeholder="Ejemplo:&#10;Ana María López&#10;Carlos Eduardo Méndez&#10;Sofía Alejandra Rivas&#10;Jorge Luis Hernández"
+          ></textarea>
+        </div>
+
+        <div class="flex flex-col justify-between gap-3.5 lg:col-span-4">
+          <div>
+            <label for="top-count" class="mb-1.5 block text-[11px] font-extrabold uppercase tracking-[0.14em] text-acavenGoldLight">
+              Top de ganadores (intentos)
+            </label>
+            <input id="top-count" type="number" min="1" class="draw-input w-full text-sm" value="10">
+          </div>
+
+          <div class="flex flex-col gap-2 sm:flex-row lg:flex-col">
+            <button
+              id="apply-draw-config"
+              type="button"
+              class="w-full cursor-pointer rounded-xl bg-gradient-to-br from-acavenGoldLight via-acavenGold to-amber-500 px-4 py-2.5 text-xs font-black uppercase tracking-wider text-acavenNavy shadow-[0_0_20px_rgba(255,210,76,0.35)] transition hover:-translate-y-0.5 hover:brightness-105"
+            >
+              Cargar / Actualizar Top
+            </button>
+
+            <button
+              id="reset-draw-session"
+              type="button"
+              class="w-full cursor-pointer rounded-xl border border-acavenCyan/50 bg-acavenNavy/80 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-acavenCyan transition hover:border-acavenGold hover:text-acavenGoldLight"
+            >
+              Reiniciar sorteo (restaurar todos)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-sky-400/20 pt-3 text-xs text-sky-200/85">
+        <div id="draw-summary" class="font-semibold"></div>
+        <div class="flex items-center gap-2">
+          <button
+            id="clear-names-btn"
+            type="button"
+            class="cursor-pointer rounded-lg border border-rose-400/40 bg-rose-950/40 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-rose-200 transition hover:border-rose-300 hover:text-white"
+          >
+            Limpiar lista
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ESCENARIO PRINCIPAL DE LA RULETA -->
+    <section class="stage relative mx-auto flex items-center justify-center" aria-label="Ruleta de nombres">
+      <div class="stage-glow"></div>
+
+      <!-- Indicador superior dorado con pines -->
+      <div class="pointer" aria-hidden="true"><span></span></div>
+
+      <!-- Aro luminoso + ruleta -->
+      <div class="wheel-frame">
+        <div id="wheel" class="wheel" role="img" aria-label="Ruleta de nombres para sorteo"></div>
+        <div class="wheel-rim rim-inner"></div>
+        <div class="wheel-bulbs" aria-hidden="true"></div>
+
+        <button
+          id="spin-button"
+          class="spin-button group transition-transform duration-200 active:translate-x-[-50%] active:translate-y-[-48%] active:scale-95"
+          type="button"
+          aria-label="Girar ruleta"
+        >
+          <span class="spin-button-star">✦</span>
+          <span id="spin-label">GIRAR</span>
+          <small>NOMBRES</small>
+        </button>
+      </div>
+
+      <!-- Pedestal luminoso inferior -->
+      <div class="pedestal" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+    </section>
+
+    <!-- CONTADOR DE INTENTOS / PARTICIPANTES ACTIVOS -->
+    <section
+      class="status-card mt-2 flex flex-wrap items-center justify-center gap-4 rounded-full border border-acavenGold/60 bg-acavenDeep/85 px-6 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-white backdrop-blur-md sm:gap-5 sm:px-8 sm:py-3 sm:text-sm"
+      aria-live="polite"
+    >
+      <span class="status-icon text-lg text-acavenGold">✦</span>
+      <span class="text-sky-100">Intento</span>
+      <strong id="attempt-progress" class="text-xl font-black tracking-normal text-acavenCyan sm:text-2xl">0 / 10</strong>
+      <span class="text-acavenGold/60">•</span>
+      <strong id="remaining-count" class="text-2xl font-black tracking-normal text-acavenGold sm:text-3xl">10</strong>
+      <span id="remaining-label" class="text-sky-100">intentos restantes</span>
+      <span class="status-icon text-lg text-acavenGold">✦</span>
+    </section>
+
+    <!-- TOP DE GANADORES SELECCIONADOS -->
+    <section
+      class="draw-panel mt-6 w-full max-w-4xl rounded-2xl border border-acavenGold/50 bg-acavenDeep/85 p-5 backdrop-blur-md sm:p-6"
+      aria-live="polite"
+      aria-label="Top de ganadores sorteados"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-sky-400/20 pb-3.5">
+        <div>
+          <span class="block text-[11px] font-extrabold uppercase tracking-[0.16em] text-acavenCyan">
+            RESULTADOS DEL SORTEO
+          </span>
+          <h2 class="mt-0.5 text-lg font-black uppercase tracking-wide text-white sm:text-xl">
+            Top de ganadores
+          </h2>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="draw-status-badge" class="rounded-full border border-acavenGold/50 bg-acavenNavy/90 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-acavenGoldLight">
+            En curso
+          </span>
+          <button
+            id="copy-winners-btn"
+            type="button"
+            class="cursor-pointer rounded-xl bg-sky-100 px-3.5 py-2 text-[11px] font-extrabold uppercase tracking-wider text-acavenNavy transition hover:-translate-y-0.5 hover:bg-white"
+          >
+            Copiar top
+          </button>
+        </div>
+      </div>
+
+      <div id="drawn-winners-list" class="mt-4 flex min-h-[58px] flex-wrap items-center gap-2.5">
+        <p id="empty-drawn-hint" class="m-0 text-sm italic text-sky-200/75">
+          Aún no ha salido ningún ganador. Pega tus nombres, ajusta el top y pulsa <strong>GIRAR</strong> o <strong>Espacio</strong>.
+        </p>
+      </div>
+    </section>
+
+    <!-- ESTADO DE PARTICIPANTES (ACTIVOS Y DESCARTADOS) -->
+    <section
+      class="draw-panel mt-5 w-full max-w-4xl rounded-2xl border border-sky-400/35 bg-acavenDeep/80 p-5 backdrop-blur-md sm:p-6"
+      aria-label="Estado de participantes activos y descartados"
+    >
+      <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div>
+          <div class="mb-2.5 flex items-center justify-between">
+            <h3 class="text-xs font-black uppercase tracking-[0.16em] text-acavenCyan">
+              Participantes activos (<span id="active-participants-count">0</span>)
+            </h3>
+          </div>
+          <div id="active-participants-list" class="flex min-h-[42px] flex-wrap gap-2"></div>
+        </div>
+
+        <div class="border-t border-sky-400/20 pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-5">
+          <div class="mb-2.5 flex items-center justify-between">
+            <h3 class="text-xs font-black uppercase tracking-[0.16em] text-rose-300">
+              Participantes descartados (<span id="eliminated-participants-count">0</span>)
+            </h3>
+          </div>
+          <div id="eliminated-participants-list" class="flex min-h-[42px] flex-wrap gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="public-footer mt-auto flex flex-col items-center gap-2 pt-7 text-center text-[11px] tracking-[0.05em] text-sky-200/80 sm:flex-row sm:gap-4">
+      <span id="draw-footer"></span>
+      <a
+        href="index.html"
+        class="border-b border-acavenCyan/80 pb-0.5 font-semibold text-acavenCyan transition hover:border-acavenGold hover:text-acavenGold"
+      >
+        Ir a Ruleta de Premios
+      </a>
+    </footer>
+  </main>
+
+  <!-- MODAL DE PARTICIPANTE GANADOR -->
+  <div id="winner-modal" class="modal-backdrop fixed inset-0 z-40 grid place-items-center bg-slate-950/85 p-5 backdrop-blur-md" hidden>
+    <div class="winner-modal relative w-full max-w-md rounded-3xl border-2 border-acavenGold bg-gradient-to-b from-sky-800/95 via-acavenDeep to-acavenNavy px-6 pt-24 pb-7 text-center shadow-[0_0_60px_rgba(20,124,255,0.55),0_0_30px_rgba(255,210,76,0.28),0_20px_60px_rgba(0,0,0,0.9)] sm:px-8 sm:pt-28" role="dialog" aria-modal="true" aria-labelledby="winner-title">
+      <button
+        id="close-modal"
+        class="modal-close absolute top-3 right-4 cursor-pointer border-0 bg-transparent text-3xl leading-none text-sky-200 transition hover:scale-110 hover:text-acavenGold"
+        type="button"
+        aria-label="Cerrar"
+      >&times;</button>
+
+      <!-- Logo en círculo encima del modal con tamaño equilibrado -->
+      <div class="modal-avatar-ring" aria-hidden="false">
+        <img id="modal-brand-logo" class="modal-brand-logo" src="img/logo.png" alt="Logo ACAVEN DE R.L.">
+      </div>
+
+      <h2 id="winner-title" class="mt-1 mb-1 text-3xl font-black uppercase tracking-wide text-acavenGoldLight drop-shadow-[0_3px_12px_rgba(0,0,0,0.65)] sm:text-4xl">
+        ¡Ganador del Top!
+      </h2>
+      <p id="winner-lead" class="m-0 text-sm font-semibold uppercase tracking-widest text-sky-200">
+        Intento #1 seleccionado
+      </p>
+
+      <div class="winner-name-showcase mx-auto mt-4 mb-3 flex min-h-[126px] w-full flex-col items-center justify-center rounded-2xl px-4 py-4">
+        <span id="winner-rank-badge" class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-acavenCyan">
+          TOP #1
+        </span>
+        <div
+          id="winner-name"
+          class="winner-name-value mt-1 text-3xl font-black leading-tight tracking-tight sm:text-4xl"
+        >
+          ---
+        </div>
+      </div>
+
+      <p id="winner-subinfo" class="mt-1 mb-6 text-xs font-semibold tracking-wide text-sky-200/90"></p>
+
+      <button
+        id="modal-continue"
+        class="primary-button w-full cursor-pointer rounded-xl bg-gradient-to-br from-acavenGoldLight via-acavenGold to-amber-500 px-6 py-3 text-sm font-black uppercase tracking-widest text-acavenNavy shadow-[0_0_24px_rgba(255,210,76,0.4)] transition hover:scale-[1.02] hover:brightness-105"
+        type="button"
+      >
+        Continuar y descartar
+      </button>
+    </div>
+  </div>
+
+  <!-- MENSAJE FLOTANTE -->
+  <p id="toast-message" class="maintenance-message fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-full border border-acavenGold/60 bg-acavenGoldLight px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-acavenNavy opacity-0 shadow-2xl transition-opacity duration-200" role="status"></p>
+
+  <!-- CONFETI -->
+  <div id="confetti" class="pointer-events-none fixed inset-0 z-50 overflow-hidden" aria-hidden="true"></div>
+
+  <script src="lib/jquery-3.7.1.min.js"></script>
+  <script src="config.js"></script>
+  <script>
+    (function ($) {
+      "use strict";
+
+      const projectCfg = window.ACAVEN_CONFIG || {};
+      const brandCfg = projectCfg.brand || {};
+      const celebrationCfg = projectCfg.celebration || {};
+
+      const BRAND_NAME = brandCfg.name || "ACAVEN DE R.L.";
+      const BRAND_LOGO = brandCfg.logo || "img/logo.png";
+      const BRAND_FOOTER = brandCfg.footer || "UNA EXPERIENCIA ESPECIAL DE NUESTRA GRAN FAMILIA ACAVEN DE R.L";
+      const SPIN_DURATION_MS = Number(celebrationCfg.spinDurationMs) || 10000;
+      const CONFETTI_PIECES = Number(celebrationCfg.confettiPieces) || 280;
+      const SOUND_ENABLED = celebrationCfg.soundEnabled !== false;
+
+      const STORAGE_KEY = (projectCfg.storageKey || "acaven_ruleta_estado") + "_sorteo_nombres_v1";
+
+      const DEFAULT_NAMES = [
+        "Ana María López",
+        "Carlos Eduardo Méndez",
+        "Sofía Alejandra Rivas",
+        "Jorge Luis Hernández",
+        "Valeria Beatriz Castro",
+        "Diego Fernando Morales",
+        "Camila Andrea Flores",
+        "Mateo Alejandro Cruz",
+        "Lucía Elena Ramírez",
+        "Sebastián David Ortiz",
+        "Isabella Nicole Guzmán",
+        "Daniel José Vásquez"
+      ];
+
+      const DEFAULT_TOP_COUNT = 5;
+
+      function parseNamesFromText(rawText) {
+  if (!rawText || typeof rawText !== "string") return [];
+
+  const tokens = rawText
+    .split(/\r?\n|,|;|\t/g)
+    .map(item => item.trim().replace(/\s+/g, " "))
+    .filter(Boolean);
+
+  const uniqueNames = [];
+  const seen = new Set();
+
+  tokens.forEach(name => {
+    const key = name.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      uniqueNames.push(name);
+    }
+  });
+
+  return uniqueNames;
+}
+
+      function createFreshState(namesList, topCount) {
+        const cleanNames = Array.isArray(namesList) && namesList.length
+          ? namesList.slice()
+          : DEFAULT_NAMES.slice();
+        const rawTop = Math.trunc(Number(topCount));
+        const safeTop = Math.max(
+          1,
+          Math.min(cleanNames.length, Number.isFinite(rawTop) ? rawTop : DEFAULT_TOP_COUNT)
+        );
+
+        return {
+          allNames: cleanNames,
+          topCount: safeTop,
+          availableNames: cleanNames.slice(),
+          drawnWinners: []
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (
+            raw &&
+            Array.isArray(raw.allNames) &&
+            raw.allNames.length > 0 &&
+            Number.isFinite(Number(raw.topCount)) &&
+            Array.isArray(raw.availableNames) &&
+            Array.isArray(raw.drawnWinners)
+          ) {
+            const allNames = raw.allNames.map(String).map(s => s.trim()).filter(Boolean);
+            const drawnWinners = raw.drawnWinners.map(String).map(s => s.trim()).filter(Boolean);
+            const drawnSet = new Set(drawnWinners.map(n => n.toLowerCase()));
+            const availableNames = raw.availableNames
+              .map(String)
+              .map(s => s.trim())
+              .filter(n => n && !drawnSet.has(n.toLowerCase()));
+
+            return {
+              allNames: allNames.length ? allNames : DEFAULT_NAMES.slice(),
+              topCount: Math.max(1, Math.min(allNames.length || DEFAULT_NAMES.length, Math.trunc(Number(raw.topCount)))),
+              availableNames,
+              drawnWinners
+            };
+          }
+        } catch (e) {
+          /* fallback a estado limpio */
+        }
+        return createFreshState(DEFAULT_NAMES, DEFAULT_TOP_COUNT);
+      }
+
+      let state = loadState();
+      let spinning = false;
+      let currentRotation = 0;
+      let pointerRafId = null;
+      let lastPinIndex = null;
+      let confettiWaveTimers = [];
+      let spinFinishTimer = null;
+      let spinFinished = false;
+      let pendingWheelRefresh = false;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          /* ignorar si storage está bloqueado */
+        }
+      }
+
+      function applyLogoFallback(el) {
+        if (!el) return;
+        el.onerror = function () {
+          if (this.getAttribute("src") !== "img/logo.png") {
+            this.setAttribute("src", "img/logo.png");
+          } else {
+            this.onerror = null;
+          }
+        };
+      }
+
+      function fillProjectBrand() {
+        const logoSrc = BRAND_LOGO || "img/logo.png";
+        $("#brand-logo").attr("src", logoSrc).attr("alt", "Logo " + BRAND_NAME);
+        $("#brand-watermark").attr("src", logoSrc);
+        $("#modal-brand-logo").attr("src", logoSrc).attr("alt", "Logo " + BRAND_NAME);
+        applyLogoFallback(document.getElementById("brand-logo"));
+        applyLogoFallback(document.getElementById("brand-watermark"));
+        applyLogoFallback(document.getElementById("modal-brand-logo"));
+
+        $("#draw-eyebrow").text(BRAND_NAME + " · Sorteo por Nombres");
+        $("#draw-title").text("SORTEO ACAVEN");
+        $("#draw-subtitle").text("");
+        $("#draw-footer").text(BRAND_FOOTER);
+        document.title = BRAND_NAME + " · Sorteo por Nombres";
+      }
+
+      function maxAttemptsForSession() {
+        return Math.min(state.topCount, state.allNames.length);
+      }
+
+      function remainingAttempts() {
+        const target = maxAttemptsForSession();
+        return Math.max(0, Math.min(target - state.drawnWinners.length, state.availableNames.length));
+      }
+
+      function showToast(msg) {
+        const $el = $("#toast-message");
+        $el.text(msg).addClass("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => $el.removeClass("show"), 2200);
+      }
+
+      function syncInputsFromState() {
+        $("#names-list-input").val(state.allNames.join("\n"));
+        $("#top-count").val(state.topCount);
+        updateParsedCounter();
+      }
+
+      function updateParsedCounter() {
+        const parsed = parseNamesFromText($("#names-list-input").val());
+        $("#parsed-names-counter").text(
+          `${parsed.length} ${parsed.length === 1 ? "nombre detectado" : "nombres detectados"}`
+        );
+      }
+
+      function formatShortSlotLabel(name) {
+        const clean = String(name || "").trim();
+        if (clean.length <= 16) return clean;
+        return clean.slice(0, 14) + "…";
+      }
+
+      function formatBadgeInitials(name) {
+        const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+        if (!parts.length) return "★";
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      }
+
+      function updateStatusAndList() {
+        const totalTarget = maxAttemptsForSession();
+        const drawnCount = state.drawnWinners.length;
+        const left = remainingAttempts();
+        const isFinished = totalTarget === 0 || left === 0 || state.availableNames.length === 0;
+
+        $("#draw-summary").html(
+          `Total inscritos: <strong class="text-white">${state.allNames.length}</strong> · ` +
+          `Activos en ruleta: <strong class="text-acavenCyan">${state.availableNames.length}</strong> · ` +
+          `Descartados: <strong class="text-rose-300">${drawnCount}</strong> · ` +
+          `Top objetivo: <strong class="text-acavenGold">${totalTarget}</strong>`
+        );
+
+        $("#attempt-progress").text(`${drawnCount} / ${totalTarget}`);
+        $("#remaining-count").text(left);
+        $("#remaining-label").text(left === 1 ? "intento restante" : "intentos restantes");
+        $("#spin-button").prop("disabled", spinning || isFinished);
+
+        if (isFinished) {
+          $("#spin-label").text("COMPLETO");
+          $("#draw-status-badge")
+            .text("Sorteo finalizado")
+            .removeClass("text-acavenGoldLight border-acavenGold/50")
+            .addClass("text-emerald-300 border-emerald-400/60 bg-emerald-950/70");
+        } else {
+          $("#spin-label").text("GIRAR");
+          $("#draw-status-badge")
+            .text("En curso")
+            .removeClass("text-emerald-300 border-emerald-400/60 bg-emerald-950/70")
+            .addClass("text-acavenGoldLight border-acavenGold/50");
+        }
+
+        const $list = $("#drawn-winners-list").empty();
+        if (!state.drawnWinners.length) {
+          $list.append(
+            $("<p>", {
+              id: "empty-drawn-hint",
+              class: "m-0 text-sm italic text-sky-200/75"
+            }).html(
+              `Aún no ha salido ningún ganador. Pega tus nombres, ajusta el top y pulsa <strong>GIRAR</strong> o <strong>Espacio</strong>.`
+            )
+          );
+        } else {
+          state.drawnWinners.forEach((name, idx) => {
+            const isLatest = idx === state.drawnWinners.length - 1;
+            const $pill = $("<div>", {
+              class: "drawn-pill text-sm sm:text-base" + (isLatest ? " drawn-pill-latest" : ""),
+              title: `Top #${idx + 1}: ${name}`
+            });
+            $pill.append($("<small>").text(`TOP #${idx + 1}`));
+            $pill.append($("<span>").text(name));
+            $list.append($pill);
+          });
+        }
+
+        const $activeList = $("#active-participants-list").empty();
+        $("#active-participants-count").text(state.availableNames.length);
+        if (!state.availableNames.length) {
+          $activeList.append($("<span>", { class: "text-xs italic text-sky-200/65" }).text("Sin participantes activos"));
+        } else {
+          state.availableNames.forEach(name => {
+            $activeList.append($("<span>", { class: "participant-chip" }).text(name));
+          });
+        }
+
+        const $elimList = $("#eliminated-participants-list").empty();
+        $("#eliminated-participants-count").text(state.drawnWinners.length);
+        if (!state.drawnWinners.length) {
+          $elimList.append($("<span>", { class: "text-xs italic text-sky-200/65" }).text("Ningún participante descartado aún"));
+        } else {
+          state.drawnWinners.forEach((name, idx) => {
+            $elimList.append(
+              $("<span>", {
+                class: "participant-chip participant-chip-eliminated",
+                title: `Descartado en Top #${idx + 1}`
+              }).text(`#${idx + 1} · ${name}`)
+            );
+          });
+        }
+      }
+
+      /* Muestra equilibrada de gajos visibles cuando hay muchos participantes */
+      function getVisibleWheelNames() {
+        const pool = state.availableNames;
+        const count = pool.length;
+        if (!count) return [];
+        const maxVisualSlices = window.innerWidth <= 640 ? 28 : 42;
+        if (count <= maxVisualSlices) {
+          return pool.map((name, realIndex) => ({ name, realIndex }));
+        }
+        const sampled = [];
+        for (let i = 0; i < maxVisualSlices; i++) {
+          const realIndex = Math.min(count - 1, Math.floor((i * count) / maxVisualSlices));
+          sampled.push({ name: pool[realIndex], realIndex });
+        }
+        return sampled;
+      }
+
+      function renderWheel() {
+        const wheelEl = document.getElementById("wheel");
+        if (!wheelEl) return;
+        wheelEl.innerHTML = "";
+
+        const visibleItems = getVisibleWheelNames();
+        const count = visibleItems.length;
+
+        if (!count) {
+          wheelEl.style.background = "radial-gradient(circle,#174d99,#06194d)";
+          updateStatusAndList();
+          return;
+        }
+
+        const palette = ["#126edc", "#093b9c", "#1595e8", "#2553c5", "#0d6bb5", "#1b2e91"];
+        const accents = ["#36c7ff", "#ffd86b", "#73e5ff", "#93c5fd", "#67e8f9", "#fde047"];
+        const segment = 360 / count;
+
+        const stops = visibleItems.map((_, i) => {
+          const fill = i % 2 === 0 ? palette[i % palette.length] : accents[i % accents.length];
+          return `${fill} ${i * segment}deg ${(i + 1) * segment}deg`;
+        }).join(",");
+
+        wheelEl.style.background = `conic-gradient(${stops})`;
+
+        const isMobile = window.innerWidth <= 640;
+        const fontSize = count >= 28 ? (isMobile ? 7.2 : 9) : count >= 16 ? (isMobile ? 8.5 : 10.5) : (isMobile ? 10 : 12.5);
+        const badgeSize = count >= 28 ? (isMobile ? 13 : 16) : (isMobile ? 15 : 19);
+        const radialOffset = isMobile ? "16.5vw" : "120px";
+
+        const fragment = document.createDocumentFragment();
+        visibleItems.forEach((entry, i) => {
+          const centerAngle = i * segment + segment / 2;
+          const slotEl = document.createElement("div");
+          slotEl.className = "wheel-slot";
+          slotEl.title = entry.name;
+          slotEl.style.transform = `translateY(-50%) rotate(${centerAngle - 90}deg)`;
+
+          const trackEl = document.createElement("div");
+          trackEl.className = "wheel-slot-track";
+          trackEl.style.left = radialOffset;
+
+          const labelEl = document.createElement("span");
+          labelEl.className = "wheel-slot-label";
+          labelEl.textContent = formatShortSlotLabel(entry.name);
+          labelEl.style.fontSize = `${fontSize}px`;
+
+          const badgeEl = document.createElement("span");
+          badgeEl.className = "wheel-slot-badge";
+          badgeEl.textContent = formatBadgeInitials(entry.name);
+          badgeEl.style.width = `${badgeSize}px`;
+          badgeEl.style.height = `${badgeSize}px`;
+          badgeEl.style.fontSize = `${Math.max(7, fontSize - 2.5)}px`;
+
+          trackEl.appendChild(labelEl);
+          trackEl.appendChild(badgeEl);
+          slotEl.appendChild(trackEl);
+          fragment.appendChild(slotEl);
+        });
+
+        wheelEl.appendChild(fragment);
+        updateStatusAndList();
+      }
+
+      /* Audio festivo del proyecto */
+      function getAudioContext() {
+        if (!SOUND_ENABLED) return null;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          if (!window.__acavenSorteoNombresAudioCtx) {
+            window.__acavenSorteoNombresAudioCtx = new AudioCtx();
+          }
+          if (window.__acavenSorteoNombresAudioCtx.state === "suspended") {
+            window.__acavenSorteoNombresAudioCtx.resume().catch(() => {});
+          }
+          return window.__acavenSorteoNombresAudioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function getCurrentWheelAngle() {
+        const wheelEl = document.getElementById("wheel");
+        if (!wheelEl) return currentRotation;
+        const transform = window.getComputedStyle(wheelEl).transform;
+        if (!transform || transform === "none") return currentRotation;
+        const match = transform.match(/matrix(?:3d)?\(([^)]+)\)/);
+        if (!match) return currentRotation;
+        const parts = match[1].split(",").map(Number);
+        const rad = Math.atan2(parts[1], parts[0]);
+        return ((((rad * 180) / Math.PI) % 360) + 360) % 360;
+      }
+
+      function triggerPinRub(isSlowPhase) {
+        const pointerEl = document.querySelector(".pointer");
+        if (!pointerEl) return;
+        pointerEl.classList.remove("pin-hit", "pin-slow");
+        void pointerEl.offsetWidth;
+        pointerEl.classList.add("pin-hit");
+        if (isSlowPhase) {
+          pointerEl.classList.add("pin-slow");
+        }
+      }
+
+      function playTickSound(progress, isSuspense) {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const clickOsc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const clickGain = ctx.createGain();
+
+          const baseFreq = isSuspense ? 1140 : 860 + (1 - progress) * 320;
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(baseFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(260, now + 0.055);
+
+          const volume = isSuspense ? 0.32 : 0.22;
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(volume, now + 0.005);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+
+          clickOsc.type = "triangle";
+          clickOsc.frequency.setValueAtTime(2200, now);
+          clickOsc.frequency.exponentialRampToValueAtTime(520, now + 0.025);
+          clickGain.gain.setValueAtTime(0.001, now);
+          clickGain.gain.exponentialRampToValueAtTime(volume * 0.85, now + 0.003);
+          clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+
+          osc.connect(gain).connect(ctx.destination);
+          clickOsc.connect(clickGain).connect(ctx.destination);
+
+          osc.start(now);
+          osc.stop(now + 0.065);
+          clickOsc.start(now);
+          clickOsc.stop(now + 0.032);
+        } catch (e) { /* audio no disponible */ }
+      }
+
+      function startPointerPinTracker(durationMs, pinCount) {
+        stopPointerPinTracker();
+        const startedAt = performance.now();
+        const stepDeg = 360 / Math.max(4, pinCount);
+        lastPinIndex = Math.floor(getCurrentWheelAngle() / stepDeg);
+
+        triggerPinRub(false);
+        playTickSound(0, false);
+
+        function track(now) {
+          if (!spinning) return;
+          const elapsed = now - startedAt;
+          const progress = Math.min(1, elapsed / Math.max(1000, durationMs));
+          const angle = getCurrentWheelAngle();
+          const pinIndex = Math.floor(angle / stepDeg);
+
+          if (pinIndex !== lastPinIndex) {
+            lastPinIndex = pinIndex;
+            const isSlowPhase = progress > 0.72;
+            triggerPinRub(isSlowPhase);
+            playTickSound(progress, isSlowPhase);
+          }
+
+          if (progress < 1 && spinning) {
+            pointerRafId = requestAnimationFrame(track);
+          }
+        }
+
+        pointerRafId = requestAnimationFrame(track);
+      }
+
+      function stopPointerPinTracker() {
+        if (pointerRafId) {
+          cancelAnimationFrame(pointerRafId);
+          pointerRafId = null;
+        }
+        document.querySelector(".pointer")?.classList.remove("pin-hit", "pin-slow");
+      }
+
+      function playFunApplauseCelebration(ctx, startAt) {
+        try {
+          function triggerDrumHit(at, isKick, velocity = 0.5) {
+            if (isKick) {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = "sine";
+              osc.frequency.setValueAtTime(145, at);
+              osc.frequency.exponentialRampToValueAtTime(44, at + 0.18);
+
+              gain.gain.setValueAtTime(0.001, at);
+              gain.gain.linearRampToValueAtTime(velocity, at + 0.008);
+              gain.gain.exponentialRampToValueAtTime(0.001, at + 0.22);
+
+              osc.connect(gain).connect(ctx.destination);
+              osc.start(at);
+              osc.stop(at + 0.24);
+            } else {
+              const dur = 0.09;
+              const len = Math.floor(ctx.sampleRate * dur);
+              const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+              const ch = buf.getChannelData(0);
+              for (let i = 0; i < len; i++) {
+                const env = Math.pow(1 - i / len, 2.2);
+                ch[i] = (Math.random() * 2 - 1) * env;
+              }
+
+              const src = ctx.createBufferSource();
+              src.buffer = buf;
+
+              const bodyFilter = ctx.createBiquadFilter();
+              bodyFilter.type = "bandpass";
+              bodyFilter.frequency.setValueAtTime(780, at);
+              bodyFilter.Q.setValueAtTime(0.9, at);
+
+              const gain = ctx.createGain();
+              gain.gain.setValueAtTime(0.001, at);
+              gain.gain.linearRampToValueAtTime(velocity * 0.55, at + 0.004);
+              gain.gain.exponentialRampToValueAtTime(0.001, at + dur);
+
+              src.connect(bodyFilter).connect(gain).connect(ctx.destination);
+              src.start(at);
+              src.stop(at + dur + 0.01);
+            }
+          }
+
+          function triggerBrassNote(freq, at, dur, volume = 0.16) {
+            const osc1 = ctx.createOscillator();
+            const osc2 = ctx.createOscillator();
+            const filter = ctx.createBiquadFilter();
+            const gain = ctx.createGain();
+
+            osc1.type = "sawtooth";
+            osc1.frequency.setValueAtTime(freq, at);
+
+            osc2.type = "triangle";
+            osc2.frequency.setValueAtTime(freq * 1.003, at);
+
+            filter.type = "lowpass";
+            filter.frequency.setValueAtTime(freq * 3.2, at);
+            filter.frequency.exponentialRampToValueAtTime(freq * 1.5, at + dur);
+
+            gain.gain.setValueAtTime(0.001, at);
+            gain.gain.linearRampToValueAtTime(volume, at + 0.02);
+            gain.gain.setValueAtTime(volume * 0.85, at + Math.max(0.03, dur - 0.06));
+            gain.gain.exponentialRampToValueAtTime(0.001, at + dur);
+
+            osc1.connect(filter);
+            osc2.connect(filter);
+            filter.connect(gain).connect(ctx.destination);
+
+            osc1.start(at);
+            osc2.start(at);
+            osc1.stop(at + dur + 0.02);
+            osc2.stop(at + dur + 0.02);
+          }
+
+          const kickTimes = [0.00, 0.45, 0.90, 1.35, 1.75, 2.05, 2.35];
+          kickTimes.forEach((t, i) => {
+            triggerDrumHit(startAt + t, true, i === kickTimes.length - 1 ? 0.65 : 0.48);
+          });
+
+          const snareTimes = [
+            0.22, 0.67, 1.12, 1.55,
+            1.75, 1.85, 1.95, 2.15, 2.25, 2.45, 2.55, 2.65
+          ];
+          snareTimes.forEach((t, i) => {
+            const isRoll = t >= 1.75;
+            triggerDrumHit(startAt + t, false, isRoll ? 0.34 + (i % 3) * 0.06 : 0.28);
+          });
+
+          const fanfareNotes = [
+            { freq: 523.25, at: 0.00, dur: 0.18, vol: 0.14 },
+            { freq: 659.25, at: 0.22, dur: 0.18, vol: 0.14 },
+            { freq: 783.99, at: 0.45, dur: 0.20, vol: 0.15 },
+            { freq: 1046.5, at: 0.67, dur: 0.38, vol: 0.17 },
+            { freq: 880.00, at: 1.12, dur: 0.18, vol: 0.14 },
+            { freq: 783.99, at: 1.35, dur: 0.18, vol: 0.14 },
+            { freq: 987.77, at: 1.55, dur: 0.16, vol: 0.15 },
+            { freq: 1046.5, at: 1.75, dur: 0.95, vol: 0.20 }
+          ];
+
+          fanfareNotes.forEach(n => {
+            triggerBrassNote(n.freq, startAt + n.at, n.dur, n.vol);
+          });
+
+          triggerBrassNote(523.25, startAt + 1.75, 0.95, 0.12);
+          triggerBrassNote(659.25, startAt + 1.75, 0.95, 0.12);
+        } catch (e) { /* audio no disponible */ }
+      }
+
+      function playWinSound() {
+        if (!SOUND_ENABLED) return;
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        playFunApplauseCelebration(ctx, ctx.currentTime);
+      }
+
+      function spawnConfettiBatch(count, delayOffsetSec, appendMode) {
+        const colors = ["#ffd34f", "#ff2e4c", "#19b86b", "#fff5b0", "#27c7ff", "#ffffff"];
+        const box = document.getElementById("confetti");
+        if (!box) return;
+        if (!appendMode) box.innerHTML = "";
+
+        const fragment = document.createDocumentFragment();
+        for (let i = 0; i < count; i++) {
+          const sizeW = 7 + Math.random() * 8;
+          const sizeH = 12 + Math.random() * 13;
+          const el = document.createElement("i");
+          el.className = "confetto";
+          el.style.left = `${Math.random() * 100}%`;
+          el.style.width = `${sizeW}px`;
+          el.style.height = `${sizeH}px`;
+          el.style.background = colors[i % colors.length];
+          el.style.setProperty("--x", `${(Math.random() - 0.5) * 320}px`);
+          el.style.animationDuration = `${2.1 + Math.random() * 2.4}s`;
+          el.style.animationDelay = `${delayOffsetSec + Math.random() * 0.65}s`;
+          fragment.appendChild(el);
+        }
+        box.appendChild(fragment);
+      }
+
+      function launchConfetti() {
+        confettiWaveTimers.forEach(t => clearTimeout(t));
+        confettiWaveTimers = [];
+        const isSmall = window.innerWidth <= 768;
+        const baseCount = isSmall ? Math.min(95, CONFETTI_PIECES) : Math.min(220, CONFETTI_PIECES);
+        spawnConfettiBatch(baseCount, 0, false);
+        confettiWaveTimers.push(setTimeout(() => spawnConfettiBatch(Math.round(baseCount * 0.6), 0, true), 650));
+        confettiWaveTimers.push(setTimeout(() => $("#confetti").empty(), 5600));
+      }
+
+      function showWinnerModal(winningName, attemptIndex, totalTarget, leftAfter) {
+        const modalEl = document.getElementById("winner-modal");
+        $("#modal-brand-logo").attr("src", BRAND_LOGO || "img/logo.png");
+        $("#winner-title").text("¡Ganador del Top!");
+        $("#winner-lead").text(`Intento #${attemptIndex} de ${totalTarget}`);
+        $("#winner-rank-badge").text(`TOP #${attemptIndex}`);
+        $("#winner-name").text(winningName);
+
+        if (leftAfter > 0) {
+          $("#winner-subinfo").text(
+            `Participante descartado de la ruleta. Quedan ${leftAfter} ${leftAfter === 1 ? "intento" : "intentos"} y ${state.availableNames.length} activos.`
+          );
+        } else {
+          $("#winner-subinfo").text(
+            `¡Top completado! Se han seleccionado y descartado ${attemptIndex} participantes.`
+          );
+        }
+
+        if (modalEl) {
+          modalEl.hidden = false;
+        }
+
+        launchConfetti();
+        playWinSound();
+
+        requestAnimationFrame(() => {
+          const btn = document.getElementById("modal-continue");
+          if (btn && typeof btn.focus === "function") {
+            try { btn.focus({ preventScroll: true }); } catch (e) { btn.focus(); }
+          }
+        });
+      }
+
+      function completeSpin(winningName) {
+        if (spinFinished) return;
+        spinFinished = true;
+        if (spinFinishTimer) {
+          clearTimeout(spinFinishTimer);
+          spinFinishTimer = null;
+        }
+        $("#wheel").off("transitionend.acavenNombres");
+        stopPointerPinTracker();
+
+        /* Descartar automáticamente al participante ganador */
+        state.availableNames = state.availableNames.filter(
+          item => item.toLowerCase() !== winningName.toLowerCase()
+        );
+        state.drawnWinners.push(winningName);
+        saveState();
+
+        spinning = false;
+        pendingWheelRefresh = true;
+        $(".stage").removeClass("spin-active");
+
+        const attemptIndex = state.drawnWinners.length;
+        const totalTarget = maxAttemptsForSession();
+        const leftAfter = remainingAttempts();
+
+        updateStatusAndList();
+        showWinnerModal(winningName, attemptIndex, totalTarget, leftAfter);
+      }
+
+      function spin() {
+        if (spinning || remainingAttempts() === 0 || state.availableNames.length === 0) return;
+        getAudioContext();
+
+        const visibleItems = getVisibleWheelNames();
+        if (!visibleItems.length) return;
+
+        const randomPoolIdx = Math.floor(Math.random() * state.availableNames.length);
+        const chosenName = state.availableNames[randomPoolIdx];
+
+        let visualIndex = visibleItems.findIndex(
+          item => item.name.toLowerCase() === chosenName.toLowerCase()
+        );
+        if (visualIndex === -1) {
+          visualIndex = Math.floor(Math.random() * visibleItems.length);
+        }
+
+        const count = visibleItems.length;
+        const segment = 360 / count;
+
+        spinning = true;
+        spinFinished = false;
+        updateStatusAndList();
+        $(".stage").addClass("spin-active");
+
+        const pinCount = Math.max(count * 2, 12);
+        startPointerPinTracker(SPIN_DURATION_MS, pinCount);
+
+        const targetCenter = visualIndex * segment + segment / 2;
+        const target = (360 - targetCenter) % 360;
+        const normalizedCurrent = ((currentRotation % 360) + 360) % 360;
+        const deltaToTarget = ((target - normalizedCurrent) % 360 + 360) % 360;
+        currentRotation += 360 * 6 + deltaToTarget;
+
+        const wheelEl = document.getElementById("wheel");
+        if (wheelEl) {
+          wheelEl.style.transition = `transform ${SPIN_DURATION_MS}ms cubic-bezier(.08, .72, .12, 1)`;
+          void wheelEl.offsetWidth;
+          wheelEl.style.transform = `rotate3d(0, 0, 1, ${currentRotation}deg)`;
+        }
+
+        $("#wheel").off("transitionend.acavenNombres").on("transitionend.acavenNombres", function (e) {
+          if (e.target === wheelEl && (!e.originalEvent || e.originalEvent.propertyName === "transform")) {
+            completeSpin(chosenName);
+          }
+        });
+
+        spinFinishTimer = setTimeout(() => completeSpin(chosenName), SPIN_DURATION_MS + 25);
+      }
+
+      function closeWinnerModal() {
+        $("#winner-modal").prop("hidden", true);
+        if (pendingWheelRefresh) {
+          pendingWheelRefresh = false;
+          renderWheel();
+        }
+      }
+
+      function applyNamesAndTop() {
+        const parsedNames = parseNamesFromText($("#names-list-input").val());
+        const topRaw = Math.trunc(Number($("#top-count").val()));
+
+        if (!parsedNames.length) {
+          showToast("Ingresa al menos un nombre para sortear");
+          return;
+        }
+
+        if (!Number.isFinite(topRaw) || topRaw < 1) {
+          showToast("El top de ganadores debe ser al menos 1");
+          return;
+        }
+
+        const clampedTop = Math.min(topRaw, parsedNames.length);
+        const sameRoster =
+          parsedNames.length === state.allNames.length &&
+          parsedNames.every((n, i) => n.toLowerCase() === state.allNames[i].toLowerCase());
+
+        if (sameRoster) {
+          state.topCount = clampedTop;
+          if (state.drawnWinners.length > state.topCount) {
+            state.drawnWinners = state.drawnWinners.slice(0, state.topCount);
+            const drawnSet = new Set(state.drawnWinners.map(n => n.toLowerCase()));
+            state.availableNames = state.allNames.filter(n => !drawnSet.has(n.toLowerCase()));
+          }
+          saveState();
+          syncInputsFromState();
+          renderWheel();
+          showToast(`Top actualizado a ${clampedTop}`);
+          return;
+        }
+
+        state = createFreshState(parsedNames, clampedTop);
+        saveState();
+        syncInputsFromState();
+        renderWheel();
+        showToast(`Cargados ${parsedNames.length} nombres · Top ${clampedTop}`);
+      }
+
+      function resetCurrentSession() {
+        const parsedNames = parseNamesFromText($("#names-list-input").val());
+        const baseList = parsedNames.length ? parsedNames : state.allNames;
+        const topRaw = Math.trunc(Number($("#top-count").val()));
+        const safeTop = Number.isFinite(topRaw) && topRaw >= 1 ? topRaw : state.topCount;
+
+        state = createFreshState(baseList, safeTop);
+        saveState();
+        syncInputsFromState();
+        renderWheel();
+        showToast("Sorteo reiniciado y participantes restaurados");
+      }
+
+      function clearNamesInput() {
+        $("#names-list-input").val("").trigger("input").focus();
+        showToast("Listado limpiado");
+      }
+
+      async function copyTopWinners() {
+        if (!state.drawnWinners.length) {
+          showToast("Aún no hay ganadores en el top");
+          return;
+        }
+        const textToCopy = state.drawnWinners
+          .map((name, i) => `Top #${i + 1}: ${name}`)
+          .join("\n");
+        try {
+          await navigator.clipboard.writeText(textToCopy);
+          showToast("Top de ganadores copiado");
+        } catch (e) {
+          showToast("No se pudo copiar automáticamente");
+        }
+      }
+
+      function init() {
+        fillProjectBrand();
+        syncInputsFromState();
+        renderWheel();
+
+        $("#names-list-input").on("input", updateParsedCounter);
+        $("#spin-button").on("click", spin);
+
+        $(document).on("keydown", e => {
+          if (e.code === "Space" && !$(e.target).is("input,textarea,button")) {
+            e.preventDefault();
+            if (!$("#winner-modal").prop("hidden")) {
+              closeWinnerModal();
+            } else {
+              spin();
+            }
+          }
+        });
+
+        $("#modal-continue, #close-modal").on("click", closeWinnerModal);
+        $("#winner-modal").on("click", e => {
+          if (e.target === e.currentTarget) closeWinnerModal();
+        });
+
+        $("#apply-draw-config").on("click", applyNamesAndTop);
+        $("#reset-draw-session").on("click", resetCurrentSession);
+        $("#clear-names-btn").on("click", clearNamesInput);
+        $("#copy-winners-btn").on("click", copyTopWinners);
+
+        let resizeTimer = null;
+        $(window).on("resize", () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => {
+            if (!spinning) renderWheel();
+          }, 150);
+        });
+      }
+
+      $(init);
+    })(jQuery);
+  </script>
+</body>
+</html>
